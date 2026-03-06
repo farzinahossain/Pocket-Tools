@@ -7,7 +7,7 @@ const APP = {
     version: '1.0.0',
     name: 'Pocket Tools',
     updated: 'March 2026',
-    repo: 'https://github.com/Lopai/ToolsHub',
+    repo: 'https://farzinahossain.github.io/Pocket-Tools/',
 };
 
 /* ── Theme ─────────────────────────────────── */
@@ -207,3 +207,4 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 });
+
