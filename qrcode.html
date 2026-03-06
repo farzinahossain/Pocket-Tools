@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator — Pocket Tools</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3498db">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+    <!-- Settings Button -->
+    <button class="settings-btn" onclick="openSettings()" title="Settings">⚙️</button>
+
+    <header>
+        <a href="index.html" class="back-link">← Back Home</a>
+        <h1>QR Code Generator</h1>
+    </header>
+
+    <main class="tool-container">
+        <div class="control-panel">
+            <label for="qr-text">Text or URL:</label>
+            <input type="text" id="qr-text" placeholder="https://example.com" value="https://example.com">
+
+            <div class="flex-row">
+                <div class="input-group">
+                    <label for="qr-color">Color:</label>
+                    <input type="color" id="qr-color" value="#000000">
+                </div>
+                <div class="input-group">
+                    <label for="qr-bg">Background:</label>
+                    <input type="color" id="qr-bg" value="#ffffff">
+                </div>
+                <div class="input-group">
+                    <label for="qr-size">Size (px):</label>
+                    <input type="number" id="qr-size" value="200" min="100" max="1000">
+                </div>
+            </div>
+
+            <button onclick="generateQR()" class="btn">Generate QR Code</button>
+        </div>
+
+        <div id="qrcode-result" class="result-box" style="flex-direction: column; gap: 12px;"></div>
+        <a id="qr-download-btn" class="btn btn-secondary" style="display:none; max-width:600px; margin:0 auto;" download="qrcode.png">⬇ Download QR Code</a>
+    </main>
+
+    <script>
+        const qrContainer = document.getElementById("qrcode-result");
+        const downloadBtn = document.getElementById("qr-download-btn");
+
+        function generateQR() {
+            const text  = document.getElementById("qr-text").value;
+            const color = document.getElementById("qr-color").value;
+            const bg    = document.getElementById("qr-bg").value;
+            const size  = parseInt(document.getElementById("qr-size").value);
+
+            qrContainer.innerHTML = "";
+            downloadBtn.style.display = "none";
+
+            if (!text) {
+                showToast("Please enter some text or a URL!", "warning");
+                return;
+            }
+
+            new QRCode(qrContainer, {
+                text: text,
+                width: size,
+                height: size,
+                colorDark:     color,
+                colorLight:    bg,
+                correctLevel:  QRCode.CorrectLevel.H,
+            });
+
+            // qrcodejs renders asynchronously — grab the canvas after it's ready
+            setTimeout(() => {
+                const qrCanvas = qrContainer.querySelector("canvas");
+                if (qrCanvas) {
+                    downloadBtn.href = qrCanvas.toDataURL("image/png");
+                    downloadBtn.download = "qrcode.png";
+                    downloadBtn.style.display = "block";
+                }
+            }, 100);
+        }
+
+        document.addEventListener("DOMContentLoaded", generateQR);
+    </script>
+
+    <!-- Settings Overlay -->
+    <div id="settings-overlay" class="settings-overlay" onclick="closeSettings()"></div>
+
+    <!-- Settings Panel -->
+    <div id="settings-panel" class="settings-panel">
+        <div class="settings-header">
+            <h2>⚙️ Settings</h2>
+            <button class="settings-close-btn" onclick="closeSettings()">✕</button>
+        </div>
+        <div class="settings-section">
+            <h3>Appearance</h3>
+            <button id="theme-toggle" class="settings-option-btn" onclick="toggleTheme()">
+                <span class="icon">🌙</span> Dark Mode
+            </button>
+        </div>
+        <div class="settings-section">
+            <h3>About</h3>
+            <div class="version-info">
+                <span>Pocket Tools</span>
+                <span id="app-version" class="version-badge"></span>
+            </div>
+            <button id="update-btn" class="settings-option-btn" onclick="checkForUpdates()">
+                🔄 Check for Updates
+            </button>
+        </div>
+        <div class="settings-section">
+            <h3>Documentation</h3>
+            <button class="settings-option-btn" onclick="showDocsModal()">📖 How to Use</button>
+        </div>
+        <div class="settings-section">
+            <h3>Privacy</h3>
+            <p class="privacy-note">🔒 All processing is done locally. No data ever leaves your device.</p>
+            <button class="settings-option-btn" onclick="showPrivacyModal()">🛡️ Privacy Policy</button>
+        </div>
+        <div class="settings-footer">
+            Pocket Tools &nbsp;·&nbsp; <span id="app-version-footer"></span><br>
+            Made with ❤️ — runs entirely in your browser
+        </div>
+    </div>
+
+    <!-- Privacy Modal -->
+    <div id="privacy-modal" class="modal-overlay" onclick="closePrivacyModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>🛡️ Privacy Policy</h2>
+                <button class="modal-close-btn" onclick="closePrivacyModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Pocket Tools</strong> is a 100% client-side web application. Your privacy is fully respected.</p>
+                <h3>What we collect</h3>
+                <div class="check-item"><span class="check-icon">✅</span> Absolutely nothing — zero data collection.</div>
+                <h3>How your data is used</h3>
+                <div class="check-item"><span class="check-icon">✅</span> All processing happens in your browser.</div>
+                <div class="check-item"><span class="check-icon">✅</span> No files or inputs are uploaded to any server.</div>
+                <div class="check-item"><span class="check-icon">✅</span> No cookies, no analytics, no tracking.</div>
+                <div class="check-item"><span class="check-icon">✅</span> Works fully offline after the first load.</div>
+                <div class="check-item"><span class="check-icon">✅</span> Only your theme preference is stored (in localStorage).</div>
+                <br><p style="font-size:0.8rem;color:var(--text-light)">Last updated: March 2026</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Docs Modal -->
+    <div id="docs-modal" class="modal-overlay" onclick="closeDocsModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>📖 QR Code Generator</h2>
+                <button class="modal-close-btn" onclick="closeDocsModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <h3>How to use</h3>
+                <p>1. Type or paste any text or URL into the input field.</p>
+                <p>2. Pick a foreground color and background color.</p>
+                <p>3. Set the output size in pixels.</p>
+                <p>4. Click <strong>Generate QR Code</strong>.</p>
+                <p>5. Right-click the QR image to save it, or use the download button if available.</p>
+                <h3>Tips</h3>
+                <div class="check-item"><span class="check-icon">💡</span> Higher size = better print quality.</div>
+                <div class="check-item"><span class="check-icon">💡</span> High contrast colors scan more reliably.</div>
+                <div class="check-item"><span class="check-icon">⌨️</span> <strong>Esc</strong> — Close this dialog</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

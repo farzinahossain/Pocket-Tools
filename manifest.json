@@ -1,0 +1,19 @@
+{
+    "name": "Pocket Tools",
+    "short_name": "PocketTools",
+    "description": "Your everyday utilities, right in your browser.",
+    "start_url": "index.html",
+    "display": "standalone",
+    "background_color": "#f4f7f6",
+    "theme_color": "#3498db",
+    "orientation": "portrait-primary",
+    "categories": ["utilities", "productivity"],
+    "icons": [
+        {
+            "src": "icons/icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ]
+}

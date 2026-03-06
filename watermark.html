@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Watermark — Pocket Tools</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3498db">
+    <style>
+        .position-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin: 8px 0;
+        }
+        .pos-btn {
+            padding: 8px 4px;
+            font-size: 12px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            background: var(--surface-2);
+            color: var(--text-muted);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .pos-btn:hover {
+            border-color: var(--accent);
+            background: var(--surface);
+        }
+        .pos-btn.active {
+            border-color: var(--accent);
+            background: var(--badge-bg);
+            color: var(--text);
+        }
+        .pos-btn.full-span {
+            grid-column: 1 / -1;
+        }
+        .opacity-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .opacity-row input[type=range] {
+            flex: 1;
+        }
+        .opacity-row span {
+            min-width: 36px;
+            text-align: right;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        label.section-label {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        /* ── Preset size grid ── */
+        .preset-group {
+            margin-bottom: 8px;
+        }
+        .preset-group-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-light);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+        }
+        .preset-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 7px 9px;
+            border: 2px solid var(--border);
+            border-radius: 7px;
+            background: var(--surface-2);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.18s;
+            user-select: none;
+            line-height: 1.3;
+        }
+        .preset-btn:hover {
+            border-color: var(--accent);
+            background: var(--surface);
+            color: var(--text);
+        }
+        .preset-btn.active {
+            border-color: var(--accent);
+            background: var(--badge-bg);
+            color: var(--text);
+        }
+        .preset-btn.full-width {
+            grid-column: 1 / -1;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+        }
+        .preset-name {
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .preset-dim {
+            font-size: 10px;
+            color: var(--text-light);
+            margin-top: 1px;
+        }
+        .preset-btn.full-width .preset-dim {
+            margin-top: 0;
+            margin-left: auto;
+        }
+        .size-info-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            color: var(--accent);
+            margin-bottom: 10px;
+            padding: 4px 10px;
+            background: var(--badge-bg);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Settings Button -->
+    <button class="settings-btn" onclick="openSettings()" title="Settings">⚙️</button>
+
+    <header>
+        <a href="index.html" class="back-link">← Back Home</a>
+        <h1>Image Watermark</h1>
+    </header>
+
+    <main class="tool-container">
+        <div class="control-panel">
+
+            <!-- Drag & Drop Upload -->
+            <label class="section-label">Upload Image:</label>
+            <div class="drop-zone" id="drop-zone">
+                <input type="file" id="image-upload" accept="image/*">
+                <span class="drop-zone-icon">🖼️</span>
+                <span class="drop-zone-label">Click or drag & drop an image here</span>
+                <div class="drop-zone-sub">PNG, JPG, WebP, GIF supported</div>
+                <div class="drop-zone-name" id="drop-zone-name"></div>
+            </div>
+
+            <label for="wm-text">Watermark Text:</label>
+            <input type="text" id="wm-text" placeholder="© My Brand" value="© My Brand">
+
+            <div class="flex-row">
+                <div class="input-group">
+                    <label for="wm-color">Text Color:</label>
+                    <input type="color" id="wm-color" value="#ffffff">
+                </div>
+                <div class="input-group">
+                    <label for="wm-size">Font Size (px):</label>
+                    <input type="number" id="wm-size" value="40" min="10" max="200">
+                </div>
+            </div>
+
+            <label for="wm-font">Font Family:</label>
+            <select id="wm-font" style="width:100%; padding:10px; margin-bottom:15px; border:1px solid var(--border); border-radius:6px; font-size:1rem; background:var(--surface-2); color:var(--text);">
+                <option value="Arial">Arial</option>
+                <option value="Impact">Impact</option>
+                <option value="Georgia">Georgia</option>
+                <option value="'Courier New'">Courier New</option>
+                <option value="Verdana">Verdana</option>
+                <option value="'Times New Roman'">Times New Roman</option>
+                <option value="Tahoma">Tahoma</option>
+                <option value="'Trebuchet MS'">Trebuchet MS</option>
+            </select>
+
+            <label class="section-label">Opacity:</label>
+            <div class="opacity-row">
+                <input type="range" id="wm-opacity" min="5" max="100" value="50">
+                <span id="opacity-display">50%</span>
+            </div>
+
+            <label class="section-label">Position(s) — select one or multiple:</label>
+            <div class="position-grid">
+                <div class="pos-btn" data-pos="top-left">↖ Top Left</div>
+                <div class="pos-btn" data-pos="top-center">↑ Top Center</div>
+                <div class="pos-btn" data-pos="top-right">↗ Top Right</div>
+                <div class="pos-btn" data-pos="middle-left">← Mid Left</div>
+                <div class="pos-btn active" data-pos="center">✦ Center</div>
+                <div class="pos-btn" data-pos="middle-right">→ Mid Right</div>
+                <div class="pos-btn" data-pos="bottom-left">↙ Bot Left</div>
+                <div class="pos-btn" data-pos="bottom-center">↓ Bot Center</div>
+                <div class="pos-btn" data-pos="bottom-right">↘ Bot Right</div>
+                <div class="pos-btn full-span" data-pos="full">⊞ Full Image (Tiled)</div>
+            </div>
+
+            <label class="section-label" style="margin-top:12px;">Canvas Size Preset:</label>
+            <div id="size-info" class="size-info-badge" style="display:none;">📐 <span id="size-info-text"></span></div>
+
+            <!-- Original -->
+            <div class="preset-group">
+                <div class="preset-grid">
+                    <div class="preset-btn full-width active" data-w="0" data-h="0">
+                        <span class="preset-name">🖼️ Original Size</span>
+                        <span class="preset-dim">Keep image dimensions</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Facebook -->
+            <div class="preset-group">
+                <div class="preset-group-label">👤 Facebook</div>
+                <div class="preset-grid">
+                    <div class="preset-btn" data-w="1200" data-h="630">
+                        <span class="preset-name">Post</span>
+                        <span class="preset-dim">1200 × 630</span>
+                    </div>
+                    <div class="preset-btn" data-w="1080" data-h="1920">
+                        <span class="preset-name">Story</span>
+                        <span class="preset-dim">1080 × 1920</span>
+                    </div>
+                    <div class="preset-btn" data-w="820" data-h="312">
+                        <span class="preset-name">Cover</span>
+                        <span class="preset-dim">820 × 312</span>
+                    </div>
+                    <div class="preset-btn" data-w="1200" data-h="1200">
+                        <span class="preset-name">Square Post</span>
+                        <span class="preset-dim">1200 × 1200</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instagram -->
+            <div class="preset-group">
+                <div class="preset-group-label">📸 Instagram</div>
+                <div class="preset-grid">
+                    <div class="preset-btn" data-w="1080" data-h="1080">
+                        <span class="preset-name">Post (Square)</span>
+                        <span class="preset-dim">1080 × 1080</span>
+                    </div>
+                    <div class="preset-btn" data-w="1080" data-h="1350">
+                        <span class="preset-name">Post (Portrait)</span>
+                        <span class="preset-dim">1080 × 1350</span>
+                    </div>
+                    <div class="preset-btn" data-w="1080" data-h="1920">
+                        <span class="preset-name">Story / Reel</span>
+                        <span class="preset-dim">1080 × 1920</span>
+                    </div>
+                    <div class="preset-btn" data-w="1080" data-h="566">
+                        <span class="preset-name">Landscape</span>
+                        <span class="preset-dim">1080 × 566</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Twitter / LinkedIn / YouTube -->
+            <div class="preset-group">
+                <div class="preset-group-label">🌐 Other Platforms</div>
+                <div class="preset-grid">
+                    <div class="preset-btn" data-w="1200" data-h="675">
+                        <span class="preset-name">𝕏 Twitter Post</span>
+                        <span class="preset-dim">1200 × 675</span>
+                    </div>
+                    <div class="preset-btn" data-w="1200" data-h="627">
+                        <span class="preset-name">💼 LinkedIn</span>
+                        <span class="preset-dim">1200 × 627</span>
+                    </div>
+                    <div class="preset-btn" data-w="1280" data-h="720">
+                        <span class="preset-name">▶️ YouTube Thumb</span>
+                        <span class="preset-dim">1280 × 720</span>
+                    </div>
+                    <div class="preset-btn" data-w="1000" data-h="1500">
+                        <span class="preset-name">📌 Pinterest</span>
+                        <span class="preset-dim">1000 × 1500</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Size -->
+            <div class="preset-group">
+                <div class="preset-group-label">⚙️ Custom Size</div>
+                <div class="preset-grid">
+                    <div class="preset-btn full-width" id="custom-size-btn" data-w="custom" data-h="custom">
+                        <span class="preset-name">📍 Custom</span>
+                        <span class="preset-dim">Enter dimensions below</span>
+                    </div>
+                </div>
+                <div id="custom-size-inputs" style="display:none; margin-top:8px;">
+                    <div class="flex-row" style="gap:8px; margin-bottom:0;">
+                        <div class="input-group">
+                            <label for="custom-w" style="font-size:11px;">Width (px)</label>
+                            <input type="number" id="custom-w" value="1080" min="1" max="8000" style="margin-bottom:0;">
+                        </div>
+                        <div style="display:flex; align-items:center; padding-top:20px; color:var(--text-light); font-weight:700;">&#215;</div>
+                        <div class="input-group">
+                            <label for="custom-h" style="font-size:11px;">Height (px)</label>
+                            <input type="number" id="custom-h" value="1080" min="1" max="8000" style="margin-bottom:0;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <label class="section-label" style="margin-top:12px;">Export Format:</label>
+            <div class="flex-row" style="margin-bottom:15px;">
+                <label class="toggle-fmt active" data-fmt="image/png"><input type="radio" name="fmt" value="image/png" checked> PNG</label>
+                <label class="toggle-fmt" data-fmt="image/jpeg"><input type="radio" name="fmt" value="image/jpeg"> JPG</label>
+                <label class="toggle-fmt" data-fmt="image/webp"><input type="radio" name="fmt" value="image/webp"> WebP</label>
+            </div>
+            <style>
+                .toggle-fmt { display:flex; align-items:center; gap:6px; flex:1; justify-content:center;
+                    padding:8px; border:2px solid var(--border); border-radius:8px; cursor:pointer;
+                    background:var(--surface-2); color:var(--text-muted); font-weight:600; font-size:0.88rem;
+                    transition:all 0.2s; user-select:none; }
+                .toggle-fmt input { display:none; }
+                .toggle-fmt.active { border-color:var(--accent); background:var(--badge-bg); color:var(--text); }
+            </style>
+
+            <button onclick="applyWatermark()" class="btn" style="margin-top:4px;">Apply Watermark</button>
+        </div>
+
+        <div class="result-box">
+            <canvas id="watermark-canvas"></canvas>
+            <a id="download-btn" class="btn btn-secondary" style="display:none;" download="watermarked-image.png">⬇ Download Image</a>
+        </div>
+    </main>
+
+    <script>
+        const canvas      = document.getElementById('watermark-canvas');
+        const ctx         = canvas.getContext('2d');
+        const upload      = document.getElementById('image-upload');
+        const opacitySlider = document.getElementById('wm-opacity');
+        const opacityDisplay = document.getElementById('opacity-display');
+        const dropZone    = document.getElementById('drop-zone');
+        let currentImage  = new Image();
+        let liveDebounce  = null;
+
+        // ── Preset size buttons ───────────────────────
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const w = btn.dataset.w;
+                const h = btn.dataset.h;
+                const info = document.getElementById('size-info');
+                const infoText = document.getElementById('size-info-text');
+                const customInputs = document.getElementById('custom-size-inputs');
+
+                // Show/hide custom inputs
+                customInputs.style.display = (w === 'custom') ? 'block' : 'none';
+
+                if (w !== 'custom' && parseInt(w) && parseInt(h)) {
+                    infoText.textContent = `Output: ${w} × ${h} px (smart crop)`;
+                    info.style.display = 'inline-flex';
+                } else if (w === 'custom') {
+                    const cw = document.getElementById('custom-w').value;
+                    const ch = document.getElementById('custom-h').value;
+                    infoText.textContent = `Output: ${cw} × ${ch} px (custom)`;
+                    info.style.display = 'inline-flex';
+                } else {
+                    info.style.display = 'none';
+                }
+                liveUpdate();
+            });
+        });
+
+        // custom dimension input changes
+        ['custom-w','custom-h'].forEach(id => {
+            document.getElementById(id).addEventListener('input', () => {
+                if (document.getElementById('custom-size-btn').classList.contains('active')) {
+                    const cw = document.getElementById('custom-w').value;
+                    const ch = document.getElementById('custom-h').value;
+                    document.getElementById('size-info-text').textContent = `Output: ${cw} × ${ch} px (custom)`;
+                    document.getElementById('size-info').style.display = 'inline-flex';
+                    liveUpdate();
+                }
+            });
+        });
+
+        function getPreset() {
+            const active = document.querySelector('.preset-btn.active');
+            if (!active) return null;
+            if (active.dataset.w === 'custom') {
+                const w = parseInt(document.getElementById('custom-w').value);
+                const h = parseInt(document.getElementById('custom-h').value);
+                return (w > 0 && h > 0) ? { w, h } : null;
+            }
+            const w = parseInt(active.dataset.w);
+            const h = parseInt(active.dataset.h);
+            return (w && h) ? { w, h } : null;
+        }
+
+        // ── Smart cover-crop draw ─────────────────────
+        function drawImageCoverCrop(img, targetW, targetH) {
+            const imgRatio    = img.width / img.height;
+            const targetRatio = targetW / targetH;
+            let srcX, srcY, srcW, srcH;
+            if (imgRatio > targetRatio) {
+                // image is wider than target — crop sides
+                srcH = img.height;
+                srcW = img.height * targetRatio;
+                srcX = (img.width - srcW) / 2;
+                srcY = 0;
+            } else {
+                // image is taller than target — crop top/bottom
+                srcW = img.width;
+                srcH = img.width / targetRatio;
+                srcX = 0;
+                srcY = (img.height - srcH) / 2;
+            }
+            canvas.width  = targetW;
+            canvas.height = targetH;
+            ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, targetW, targetH);
+        }
+
+        // ── Format toggle ────────────────────────────
+        document.querySelectorAll('.toggle-fmt').forEach(lbl => {
+            lbl.addEventListener('click', () => {
+                document.querySelectorAll('.toggle-fmt').forEach(l => l.classList.remove('active'));
+                lbl.classList.add('active');
+                liveUpdate();
+            });
+        });
+
+        function getFormat() {
+            const r = document.querySelector('input[name="fmt"]:checked');
+            return r ? r.value : 'image/png';
+        }
+
+        function getExtension() {
+            const map = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+            return map[getFormat()] || 'png';
+        }
+
+        // ── Opacity display ──────────────────────────
+        opacitySlider.addEventListener('input', () => {
+            opacityDisplay.textContent = opacitySlider.value + '%';
+            liveUpdate();
+        });
+
+        // ── Live preview on all control changes ──────
+        ['wm-text', 'wm-color', 'wm-size', 'wm-font'].forEach(id => {
+            document.getElementById(id).addEventListener('input', liveUpdate);
+        });
+
+        // ── Position toggle buttons ──────────────────
+        document.querySelectorAll('.pos-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const pos = btn.dataset.pos;
+                if (pos === 'full') {
+                    document.querySelectorAll('.pos-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                } else {
+                    document.querySelector('[data-pos="full"]').classList.remove('active');
+                    btn.classList.toggle('active');
+                }
+                if (document.querySelectorAll('.pos-btn.active').length === 0) {
+                    btn.classList.add('active');
+                }
+                liveUpdate();
+            });
+        });
+
+        // ── Load image helper ─────────────────────────
+        function loadImageFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('Please drop an image file.', 'warning');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                currentImage.onload = () => {
+                    canvas.width  = currentImage.width;
+                    canvas.height = currentImage.height;
+                    ctx.drawImage(currentImage, 0, 0);
+                    document.getElementById('drop-zone-name').textContent = '📎 ' + file.name;
+                    showToast('Image loaded — watermark applied!', 'success', 2000);
+                    liveUpdate();
+                };
+                currentImage.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ── File input change ─────────────────────────
+        upload.addEventListener('change', (e) => {
+            if (e.target.files[0]) loadImageFile(e.target.files[0]);
+        });
+
+        // ── Drag & Drop ───────────────────────────────
+        ['dragenter', 'dragover'].forEach(evt =>
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('drag-over');
+            })
+        );
+        ['dragleave', 'drop'].forEach(evt =>
+            dropZone.addEventListener(evt, () => dropZone.classList.remove('drag-over'))
+        );
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            if (file) loadImageFile(file);
+        });
+
+        // ── Debounced live update ─────────────────────
+        function liveUpdate() {
+            if (!currentImage.src) return;
+            clearTimeout(liveDebounce);
+            liveDebounce = setTimeout(applyWatermark, 150);
+        }
+
+        // ── Drawing helpers ───────────────────────────
+        function getPositionCoords(pos, W, H, pad) {
+            return {
+                'top-left':      { x: pad,     y: pad,     align: 'left',   baseline: 'top' },
+                'top-center':    { x: W / 2,   y: pad,     align: 'center', baseline: 'top' },
+                'top-right':     { x: W - pad, y: pad,     align: 'right',  baseline: 'top' },
+                'middle-left':   { x: pad,     y: H / 2,   align: 'left',   baseline: 'middle' },
+                'center':        { x: W / 2,   y: H / 2,   align: 'center', baseline: 'middle' },
+                'middle-right':  { x: W - pad, y: H / 2,   align: 'right',  baseline: 'middle' },
+                'bottom-left':   { x: pad,     y: H - pad, align: 'left',   baseline: 'bottom' },
+                'bottom-center': { x: W / 2,   y: H - pad, align: 'center', baseline: 'bottom' },
+                'bottom-right':  { x: W - pad, y: H - pad, align: 'right',  baseline: 'bottom' },
+            }[pos];
+        }
+
+        function drawTextWithShadow(text, x, y, align, baseline) {
+            ctx.textAlign    = align;
+            ctx.textBaseline = baseline;
+            ctx.shadowColor  = "rgba(0,0,0,0.6)";
+            ctx.shadowBlur   = 5;
+            ctx.shadowOffsetX = 2;
+            ctx.shadowOffsetY = 2;
+            ctx.fillText(text, x, y);
+            ctx.shadowColor  = "transparent";
+        }
+
+        function drawFullTile(text, size) {
+            ctx.textAlign    = "center";
+            ctx.textBaseline = "middle";
+            ctx.shadowColor  = "rgba(0,0,0,0.5)";
+            ctx.shadowBlur   = 4;
+            ctx.shadowOffsetX = 2;
+            ctx.shadowOffsetY = 2;
+            const metrics   = ctx.measureText(text);
+            const textWidth = metrics.width + size * 2;
+            const textHeight = size * 2.5;
+            ctx.save();
+            for (let y = -canvas.height; y < canvas.height * 2; y += textHeight) {
+                for (let x = -canvas.width; x < canvas.width * 2; x += textWidth) {
+                    ctx.save();
+                    ctx.translate(x + textWidth / 2, y + textHeight / 2);
+                    ctx.rotate(-Math.PI / 6);
+                    ctx.fillText(text, 0, 0);
+                    ctx.restore();
+                }
+            }
+            ctx.restore();
+            ctx.shadowColor = "transparent";
+        }
+
+        // ── Apply ─────────────────────────────────────
+        function applyWatermark() {
+            if (!currentImage.src) {
+                showToast('Please upload an image first.', 'warning');
+                return;
+            }
+
+            const text    = document.getElementById('wm-text').value;
+            const color   = document.getElementById('wm-color').value;
+            const size    = parseInt(document.getElementById('wm-size').value);
+            const font    = document.getElementById('wm-font').value;
+            const opacity = parseInt(opacitySlider.value) / 100;
+            const fmt     = getFormat();
+            const ext     = getExtension();
+            const quality = fmt === 'image/jpeg' ? 0.92 : 1.0;
+
+            const selectedPositions = [...document.querySelectorAll('.pos-btn.active')].map(b => b.dataset.pos);
+            const preset = getPreset();
+
+            if (preset) {
+                drawImageCoverCrop(currentImage, preset.w, preset.h);
+            } else {
+                canvas.width  = currentImage.width;
+                canvas.height = currentImage.height;
+                ctx.drawImage(currentImage, 0, 0);
+            }
+            ctx.font       = `bold ${size}px ${font}`;
+            ctx.fillStyle  = color;
+            ctx.globalAlpha = opacity;
+
+            const padding = size + 10;
+
+            if (selectedPositions.includes('full')) {
+                drawFullTile(text, size);
+            } else {
+                selectedPositions.forEach(pos => {
+                    const coords = getPositionCoords(pos, canvas.width, canvas.height, padding);
+                    if (coords) drawTextWithShadow(text, coords.x, coords.y, coords.align, coords.baseline);
+                });
+            }
+
+            ctx.globalAlpha = 1.0;
+
+            const downloadBtn = document.getElementById('download-btn');
+            downloadBtn.href     = canvas.toDataURL(fmt, quality);
+            downloadBtn.download = `watermarked-image.${ext}`;
+            downloadBtn.textContent = `⬇ Download as ${ext.toUpperCase()}`;
+            downloadBtn.style.display = "block";
+        }
+    </script>
+
+    <!-- Settings Overlay -->
+    <div id="settings-overlay" class="settings-overlay" onclick="closeSettings()"></div>
+
+    <!-- Settings Panel -->
+    <div id="settings-panel" class="settings-panel">
+        <div class="settings-header">
+            <h2>⚙️ Settings</h2>
+            <button class="settings-close-btn" onclick="closeSettings()">✕</button>
+        </div>
+        <div class="settings-section">
+            <h3>Appearance</h3>
+            <button id="theme-toggle" class="settings-option-btn" onclick="toggleTheme()">
+                <span class="icon">🌙</span> Dark Mode
+            </button>
+        </div>
+        <div class="settings-section">
+            <h3>About</h3>
+            <div class="version-info">
+                <span>Pocket Tools</span>
+                <span id="app-version" class="version-badge"></span>
+            </div>
+            <button id="update-btn" class="settings-option-btn" onclick="checkForUpdates()">
+                🔄 Check for Updates
+            </button>
+        </div>
+        <div class="settings-section">
+            <h3>Documentation</h3>
+            <button class="settings-option-btn" onclick="showDocsModal()">📖 How to Use</button>
+        </div>
+        <div class="settings-section">
+            <h3>Privacy</h3>
+            <p class="privacy-note">🔒 All processing is done locally. No data ever leaves your device.</p>
+            <button class="settings-option-btn" onclick="showPrivacyModal()">🛡️ Privacy Policy</button>
+        </div>
+        <div class="settings-footer">
+            Pocket Tools &nbsp;·&nbsp; <span id="app-version-footer"></span><br>
+            Made with ❤️ — runs entirely in your browser
+        </div>
+    </div>
+
+    <!-- Privacy Modal -->
+    <div id="privacy-modal" class="modal-overlay" onclick="closePrivacyModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>🛡️ Privacy Policy</h2>
+                <button class="modal-close-btn" onclick="closePrivacyModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Pocket Tools</strong> is a 100% client-side web application. Your privacy is fully respected.</p>
+                <h3>What we collect</h3>
+                <div class="check-item"><span class="check-icon">✅</span> Absolutely nothing — zero data collection.</div>
+                <h3>How your data is used</h3>
+                <div class="check-item"><span class="check-icon">✅</span> All processing happens in your browser.</div>
+                <div class="check-item"><span class="check-icon">✅</span> No files or inputs are uploaded to any server.</div>
+                <div class="check-item"><span class="check-icon">✅</span> No cookies, no analytics, no tracking.</div>
+                <div class="check-item"><span class="check-icon">✅</span> Works fully offline after the first load.</div>
+                <div class="check-item"><span class="check-icon">✅</span> Only your theme preference is stored (in localStorage).</div>
+                <br><p style="font-size:0.8rem;color:var(--text-light)">Last updated: March 2026</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Docs Modal -->
+    <div id="docs-modal" class="modal-overlay" onclick="closeDocsModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>📖 Image Watermark</h2>
+                <button class="modal-close-btn" onclick="closeDocsModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <h3>How to use</h3>
+                <p>1. Upload an image using the file picker.</p>
+                <p>2. Type your watermark text.</p>
+                <p>3. Choose a text color and font size.</p>
+                <p>4. Adjust the opacity slider (lower = more transparent).</p>
+                <p>5. Click one or multiple <strong>Position</strong> buttons, or pick <strong>Full Image</strong> for a tiled diagonal pattern.</p>
+                <p>6. Click <strong>Apply Watermark</strong>, then <strong>Download Image</strong>.</p>
+                <h3>Tips</h3>
+                <div class="check-item"><span class="check-icon">💡</span> You can apply to multiple positions at once.</div>
+                <div class="check-item"><span class="check-icon">💡</span> Full Image tiles the text diagonally across the whole image.</div>
+                <div class="check-item"><span class="check-icon">⌨️</span> <strong>Esc</strong> — Close this dialog</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

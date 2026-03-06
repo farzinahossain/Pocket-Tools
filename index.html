@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pocket Tools</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3498db">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Pocket Tools">
+</head>
+<body>
+
+    <!-- Settings Button -->
+    <button class="settings-btn" onclick="openSettings()" title="Settings">⚙️</button>
+
+    <header>
+        <h1>Pocket Tools</h1>
+        <p>Your everyday utilities, right in your browser.</p>
+    </header>
+
+    <main class="grid-container">
+        <a href="qrcode.html" class="card">
+            <h3>📱 QR Code Generator</h3>
+            <p>Create custom, colorful QR codes instantly.</p>
+        </a>
+
+        <a href="watermark.html" class="card">
+            <h3>🖼️ Add Watermark</h3>
+            <p>Stamp your images with custom text watermarks.</p>
+        </a>
+
+        <a href="password.html" class="card">
+            <h3>🔑 Password Generator</h3>
+            <p>Create secure, unbreakable passwords.</p>
+        </a>
+
+        <a href="ai-tools.html" class="card" style="border-left-color:#a855f7;">
+            <h3>🤖 Free AI Tools Guide</h3>
+            <p>Best free AI image &amp; video generators in 2026, compared.</p>
+        </a>
+
+    </main>
+
+    <!-- Settings Overlay -->
+    <div id="settings-overlay" class="settings-overlay" onclick="closeSettings()"></div>
+
+    <!-- Settings Panel -->
+    <div id="settings-panel" class="settings-panel">
+        <div class="settings-header">
+            <h2>⚙️ Settings</h2>
+            <button class="settings-close-btn" onclick="closeSettings()">✕</button>
+        </div>
+
+        <!-- Appearance -->
+        <div class="settings-section">
+            <h3>Appearance</h3>
+            <button id="theme-toggle" class="settings-option-btn" onclick="toggleTheme()">
+                <span class="icon">🌙</span> Dark Mode
+            </button>
+        </div>
+
+        <!-- About / Version -->
+        <div class="settings-section">
+            <h3>About</h3>
+            <div class="version-info">
+                <span>Pocket Tools</span>
+                <span id="app-version" class="version-badge"></span>
+            </div>
+            <button id="update-btn" class="settings-option-btn" onclick="checkForUpdates()">
+                🔄 Check for Updates
+            </button>
+        </div>
+
+        <!-- Documentation -->
+        <div class="settings-section">
+            <h3>Documentation</h3>
+            <button class="settings-option-btn" onclick="showDocsModal()">
+                📖 How to Use
+            </button>
+        </div>
+
+        <!-- Privacy -->
+        <div class="settings-section">
+            <h3>Privacy</h3>
+            <p class="privacy-note">🔒 All processing is done locally. No data ever leaves your device.</p>
+            <button class="settings-option-btn" onclick="showPrivacyModal()">
+                🛡️ Privacy Policy
+            </button>
+        </div>
+
+        <div class="settings-footer">
+            Pocket Tools &nbsp;·&nbsp; <span id="app-version-footer"></span><br>
+            Made with ❤️ — runs entirely in your browser
+        </div>
+    </div>
+
+    <!-- Privacy Modal -->
+    <div id="privacy-modal" class="modal-overlay" onclick="closePrivacyModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>🛡️ Privacy Policy</h2>
+                <button class="modal-close-btn" onclick="closePrivacyModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Pocket Tools</strong> is a 100% client-side web application. Your privacy is fully respected.</p>
+                <h3>What we collect</h3>
+                <div class="check-item"><span class="check-icon">✅</span> Absolutely nothing — zero data collection.</div>
+                <h3>How your data is used</h3>
+                <div class="check-item"><span class="check-icon">✅</span> All file and text processing happens in your browser.</div>
+                <div class="check-item"><span class="check-icon">✅</span> No files or inputs are uploaded to any server.</div>
+                <div class="check-item"><span class="check-icon">✅</span> No cookies, no analytics, no tracking.</div>
+                <div class="check-item"><span class="check-icon">✅</span> Works fully offline after the first load.</div>
+                <div class="check-item"><span class="check-icon">✅</span> Only your theme preference is stored (in localStorage).</div>
+                <br>
+                <p style="font-size:0.8rem;color:var(--text-light)">Last updated: March 2026</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Docs Modal -->
+    <div id="docs-modal" class="modal-overlay" onclick="closeDocsModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>📖 Documentation</h2>
+                <button class="modal-close-btn" onclick="closeDocsModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <h3>📱 QR Code Generator</h3>
+                <p>Enter any text or URL, pick colors and size, then click Generate. Download the QR image directly.</p>
+
+                <h3>🖼️ Image Watermark</h3>
+                <p>Upload an image, type your watermark text, choose color, font size, opacity and position(s). Select multiple spots or use "Full Image" for a tiled pattern. Click Apply, then Download.</p>
+
+                <h3>🔑 Password Generator</h3>
+                <p>Configure length and character sets, then generate strong random passwords. Click to copy instantly.</p>
+
+                <h3>Keyboard Shortcuts</h3>
+                <div class="check-item"><span class="check-icon">⌨️</span> <strong>Esc</strong> — Close any open panel or modal</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
